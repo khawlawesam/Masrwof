@@ -1,0 +1,102 @@
+﻿@page "/expense/{action}"
+@page "/expense/{action}/{id:guid}"
+@using System.Globalization
+
+@inject IExpenseService ExpenseService
+@inject NavigationManager  Navigation
+
+
+<div dir="rtl" style ="text-align: right;max-width: 600px; margin:  auto;">
+     <EditForm Model="@expense" OnValidSubmit="HandleSubmit">
+         <DataAnnotationsValidator />
+         
+            <p>
+             <label ><RadzenIcon Icon ="description"/>المصرف</label>
+             <input type="text"  @bind="expense.Name" disabled="@isReadOnly" style="width :100%" required />
+
+             </p>
+
+
+         <p>
+      
+             <label> <RadzenIcon Icon ="payments"/>
+              (المبلغ(د.ل
+             </label>
+               <input type="number" step="0.01"  @bind="expense.Amount" disabled="@isReadOnly" style="width :100%" required />
+      
+         </p>
+
+            <p>
+
+             <label ><RadzenIcon Icon ="category"/>الفئة</label>
+             <select @bind="expense.Category" disabled="@isReadOnly" style="width :100%">
+                 <option value="طعام">طعام</option>
+                 <option value="مواصلات">مواصلات</option>
+                  <option value="فواتير">فواتير</option>
+                  <option value="ترفيه">ترفيه</option>
+                   <option value="صحه وعلاج">صحه وعلاج</option>
+                   <option value="اخرى">اخرى</option>
+                </select>
+            </p>
+            <p>
+            <label ><RadzenIcon Icon ="event"/>التاريخ</label>
+             <input type="date"  @bind="expense.Date" disabled="@isReadOnly" style="width :100%" required />
+             </p>
+
+        @if (!isReadOnly)
+        {
+            <div style="background-color: #f0f0f0; padding: 10px; margin: 10px 0;">
+             <span ><RadzenIcon Icon="monetization_on" />اجمالي القيمه:</span>
+             <strong>@expense.Amount.ToString("C2", CultureInfo.GetCultureInfo("ar-LY"))</strong>
+</div>
+        }
+        <p style="text-align: left;">
+             @if(!isReadOnly)
+             {
+                 <button type="submit" >
+                  <RadzenIcon Icon="save"/>@(Action.Equals("edit", StringComparison.OrdinalIgnoreCase) ? "تحديث" : "حفظ")</button>
+             }
+             <button type="button" @onclick="GoBack">
+                 <RadzenIcon Icon="arrow_back"/>@(isReadOnly ? "رجوع" : "الغاء")</button>
+        </p>
+          </EditForm>
+</div>
+       
+
+@code {
+    [Parameter] public string Action { get; set; } = "add";
+    [Parameter] public Guid? Id { get; set; }
+
+    private Expense expense = new Expense();
+    private bool isReadOnly;
+
+   
+    protected override void OnInitialized()
+    {
+        isReadOnly = Action.Equals("view", StringComparison.OrdinalIgnoreCase);
+
+        if (Id.HasValue && !Action.Equals("add", StringComparison.OrdinalIgnoreCase))
+        {
+            expense = ExpenseService.GetExpenseById(Id.Value) ?? new();
+            if (expense.Id == Guid.Empty) Navigation.NavigateTo("/expensesList"); }
+        else
+        {
+            expense = new Expense{Date=DateTime.Now,Category="طعام"};
+        }
+    }
+    private void HandleSubmit()
+    {
+        if (Action.Equals("edit", StringComparison.OrdinalIgnoreCase))
+        
+            ExpenseService.UpdateExpense(expense);
+        
+        else 
+        
+            ExpenseService.AddExpense(expense);
+          
+         GoBack();
+    }
+    
+
+      private void GoBack()=> Navigation.NavigateTo("/expensesList");
+            }

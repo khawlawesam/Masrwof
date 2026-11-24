@@ -1,0 +1,65 @@
+﻿@page "/category/add"
+@page "/category/edit/{Id:guid}"
+@using Masrwof.Models
+@using Masrwof.Interfaces
+
+@inject ICategoryServics CategoryService
+@inject NavigationManager Navigation
+
+<div class="expense-form-container mt-4" dir="rtl" style="text-align: right;">
+     <EditForm Model="@category"  OnValidSubmit="HandleSubmit">
+         <DataAnnotationsValidator/>
+          <ValidationSummary />
+
+<div class="expense-form-group">
+    <label class="expense-form-label ">اسم الفئة</label>
+    <input type="text" class="expense-form-control" @bind="category.Name" required />
+    </div>
+
+<div class="expense-summary">
+   <span >الوضع الحالى:</span>
+   <strong>@(Id.HasValue ? "تعديل" : "إضافة")</strong>
+</div>
+
+<div class="expense-actions">
+<button type="submit" class="expense-btn">@(Id.HasValue ? "تحديث" :"حفظ")</button>
+<button type="button" class="expense-btn" @onclick="GoBack"> رجوع</button>
+</div>
+</EditForm>
+</div>
+
+@code  {
+    [Parameter]
+    public Guid? Id { get; set; }
+    private Category category = new();
+    protected override void OnInitialized()
+    {
+        if(Id.HasValue && Id.Value != Guid.Empty)
+        {
+            category=CategoryService.GetCategoryById(Id.Value) ?? new ();
+            if (category.Id == Guid.Empty)
+            {
+                Navigation.NavigateTo("/categorylist");
+            }
+
+        }
+    }   
+private void HandleSubmit()
+    {
+        if (Id.HasValue && Id.Value != Guid.Empty)
+        {
+            CategoryService.UpdateCategory(category);
+        }
+        else
+        {
+            CategoryService.AddCategory(category);
+        }
+        GoBack();
+    }
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/categorylist");
+    }
+    
+    }
+
