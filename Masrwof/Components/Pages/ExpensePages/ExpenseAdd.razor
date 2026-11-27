@@ -1,0 +1,62 @@
+﻿@page "/expense/add"
+@inject IExpenseService ExpenseService
+@inject NavigationManager NavigationManager
+
+
+<div class="expense-form-container">
+<EditForm Model=@expense" OnValidSubmit="HandleSubmit">
+    <DataAnnotationsValidator />
+  
+
+
+    <div class="expense-form-group">
+        <label class="expense-form-label">المصروف</label>
+        <input type="text" class="expense-form-input" @bind="expense.Name" required />
+    </div>
+    <div class="expense-form-group">
+        <label class="expense-form-label">(د.ل)المبلغ</label>
+        <input type="number" step="0.01" class="expense-form-input" @bind="expense.Amount" required />
+    </div>
+
+    <div class="expense-form-group">
+        <label class="expense-form-label">الفئة</label>
+        <select class="expense-form-input" @bind="expense.Category">
+               <option value="طعام">طعام</option>
+               <option value="مواصلات">مواصلات</option>
+               <option value="خدمات">خدمات</option>
+               <option value="فواتير">فواتير</option>
+               <option value="ترفيه">ترفيه</option>
+               <option value="صحه ">صحه </option>
+               <option value="اخرى">اخرى</option>
+</select>
+</div>
+    <div class="expense-form-group">
+        <label class="expense-form-label">التاريخ</label>
+        <input type="date" class="expense-form-input" @bind="expense.Date" />
+    </div>
+   
+    <div class="expense-action">
+        <button type="submit" class="expense-btn expense-btn-primary">إضافة</button>
+        <button type="button" class="expense-btn" @onclick="GoBack">إلغاء</button>
+    </div>"
+</EditForm>
+</div>
+
+
+
+@code {
+    private Expense expense = new()
+    {
+        Date = DateTime.Now,Category="طعام"
+    };
+    private void HandleSubmit()
+    {
+        ExpenseService.AddExpense(expense);
+        GoBack();
+    }
+    private void GoBack()
+    {
+        NavigationManager.NavigateTo("/expenseslist");
+}
+
+}

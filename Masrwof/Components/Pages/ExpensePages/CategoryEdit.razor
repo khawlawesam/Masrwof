@@ -1,0 +1,50 @@
+﻿@page "/category/edit/{id:guid}"
+@inject ICategoryServics CategoryService
+@inject NavigationManager Navigation
+@using Masrwof.Models
+@using Masrwof.Interfaces
+
+
+
+
+
+<div class="expense-form-container">
+<EditForm Model="@category" OnValidSubmit="HandleSubmit">
+    <DataAnnotationsValidator />
+   
+    <div class="expense-form-group">
+        <label class="expense-form-label">الفئة</label>
+        <input type="text" class="expense-form-input" @bind="category.Name" required />
+    </div>
+   
+    <div class="expense-action">
+        <button type="submit" class="expense-btn expense-btn-primary">حفظ</button>
+        <button type="button" class="expense-btn" @onclick="GoBack">الغاء</button>
+    </div>
+</EditForm>
+</div>
+
+
+@code {
+    [Parameter]
+    public Guid id { get; set; }
+    private Category category = new();
+    protected override void OnInitialized()
+    {
+        category = CategoryService.GetCategoryById(id) ?? new();
+        if (category.Id == Guid.Empty)
+        {
+            Navigation.NavigateTo("/categorylist");
+        }
+    }
+    private void HandleSubmit()
+    {
+         CategoryService.UpdateCategory(category);
+        GoBack();
+    }
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/categorylist");
+    }
+
+}

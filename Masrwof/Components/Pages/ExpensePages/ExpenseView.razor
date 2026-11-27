@@ -1,0 +1,50 @@
+﻿@page "/expense/view/{id:guid}"
+
+@inject NavigationManager NavigationManager
+@inject IExpenseService ExpenseService
+
+<div class="expense-form-container">
+    <div class="expense-form-group">
+         <label class="expense-form-label">المصروف</label>
+          <input type="text" class="expense-form-input" value="@expense.Name" disabled/>
+   
+</div>
+<div class="expense-form-group">
+<label class="expense-form-label">(د.ل)المبلغ</label>
+ <input type="text" class="expense-form-input" value="@expense.Amount" disabled/>
+</div>    
+<div class="expense-form-group">
+<label class="expense-form-label">الفئة</label>
+ <input type="text" class="expense-form-input" value="@expense.Category" disabled />
+
+</div>
+<div class="expense-form-group">
+    <label class="expense-form-label">التاريخ</label>
+    <input type="date" class="expense-form-input" value="@expense.Date" disabled />
+</div>
+<div class="expense-form-summary">
+<span>إجمالى القيمة :</span>
+<strong>@expense.Amount.ToString("C2", CultureInfo.GetCultureInfo("ar-LY"))</strong>
+</div>
+<div class="expense-action">
+<button type="button" class="expense-btn" @onclick="GoBack">رجوع</button>
+</div>
+</div>
+@code {
+    [Parameter]
+    public Guid id { get; set; }
+    private Expense expense = new();
+    protected override void OnInitialized()
+    {
+        expense = ExpenseService.GetExpenseById(id) ?? new();
+        if (expense.Id == Guid.Empty)
+        {
+            NavigationManager.NavigateTo("/expenseslist");
+        }
+    }
+    private void GoBack()
+    {
+        NavigationManager.NavigateTo("/expenseslist");
+    }
+
+}
